@@ -1,0 +1,67 @@
+import random
+import time
+
+class ConversationMemento:
+    def __init__(self, words_state):
+        # Зберігаємо копію списку слів на цей момент
+        self._state = list(words_state)
+
+    def get_state(self):
+        return self._state
+
+class Speaker:
+    def __init__(self):
+        self._words = []
+        self._vocabulary = ["Привіт", "Як", "справи", "ти", "багато", "лишнього", "сказав", "ой", "бебебе", "погода"]
+
+    def say_something(self):
+        new_word = random.choice(self._vocabulary)
+        self._words.append(new_word)
+        print(f"Сказано: {new_word}")
+
+    def show_conversation(self):
+        print(f"Поточна розмова: {' '.join(self._words)}")
+
+    def save_to_memento(self):
+        """Створює знімок поточної розмови."""
+        print("--- (Зберігаємо момент розмови...) ---")
+        return ConversationMemento(self._words)
+
+    def restore_from_memento(self, memento):
+        """Відновлює розмову зі знімка."""
+        self._words = memento.get_state()
+        print("--- (Час відмотано назад!) ---")
+
+class ConversationHistory:
+    def __init__(self, speaker):
+        self._mementos = []
+        self._speaker = speaker
+
+    def backup(self):
+        self._mementos.append(self._speaker.save_to_memento())
+
+    def undo(self):
+        if not self._mementos:
+            print("Немає куди повертатися!")
+            return
+
+        memento = self._mementos.pop()
+        self._speaker.restore_from_memento(memento)
+
+
+if __name__ == "__main__":
+    speaker = Speaker()
+    history = ConversationHistory(speaker)
+
+    # Починаємо говорити
+    speaker.say_something()
+    speaker.say_something()
+    history.backup() # Зберегли стан після 2-х слів
+
+    speaker.say_something()
+    speaker.say_something()
+    speaker.show_conversation() # Тут вже 4 слова
+
+    # Вирішили, що бовкнули зайве
+    history.undo()
+    speaker.show_conversation() # Повернулися до 2-х слів
